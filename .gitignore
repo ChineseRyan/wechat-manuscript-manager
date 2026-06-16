@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Runtime state & logs
+state.json
+app.log
+crash.log
+
+# IDE & tooling metadata
+.codegraph/
+.reasonix/
+.workbuddy/
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

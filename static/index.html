@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公众号稿件管理</title>
+<link rel="stylesheet" href="/static/element-plus.css">
+<script src="/static/vue.global.prod.js"></script>
+<script src="/static/element-plus.full.min.js"></script>
+<style>
+/* ── Design Tokens ── */
+:root {
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+
+  --text-1: #1C1E21;
+  --text-2: #65676B;
+  --text-3: #8A8D91;
+  --text-4: #BCC0C4;
+
+  --accent: #007AFF;
+  --accent-bg: #EBF3FF;
+  --accent-border: #BBD8FF;
+
+  --border: #E4E6EB;
+  --divider: #F0F1F3;
+
+  --green: #34C759;
+  --green-bg: #EEFBF2;
+  --orange: #FF9500;
+  --orange-bg: #FFF7EB;
+  --red: #FF3B30;
+  --red-bg: #FFF0EF;
+  --purple: #AF52DE;
+  --purple-bg: #F7F0FC;
+  --teal: #5AC8FA;
+  --teal-bg: #EFF9FE;
+  --indigo: #5856D6;
+  --indigo-bg: #F0F0FC;
+  --gray: #8E8E93;
+  --gray-bg: #F2F2F7;
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.02);
+  --shadow-card-hover: 0 6px 20px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.03);
+  --shadow-panel: -8px 0 40px rgba(0,0,0,0.08);
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --spring: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── Header ── */
+.app-header {
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-logo {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #007AFF, #5856D6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  box-shadow: 0 2px 6px rgba(0,122,255,0.25);
+}
+
+.app-title {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text-1);
+  letter-spacing: -0.2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-2);
+  transition: all 0.2s var(--ease);
+  text-decoration: none;
+}
+.header-btn:hover {
+  background: var(--divider);
+  color: var(--text-1);
+}
+.header-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Main Content ── */
+.main-content {
+  flex: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 20px 24px 40px;
+}
+
+/* ── Welcome / Setup ── */
+.setup-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 75vh;
+  text-align: center;
+  animation: fadeIn 0.6s var(--ease);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.setup-icon {
+  width: 96px; height: 96px;
+  background: linear-gradient(135deg, var(--accent-bg), #E8DEFF);
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 32px rgba(0,122,255,0.1);
+}
+
+.setup-screen h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.setup-screen p {
+  font-size: 15px;
+  color: var(--text-2);
+  margin-bottom: 32px;
+  max-width: 280px;
+  line-height: 1.6;
+}
+
+.setup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  box-shadow: 0 4px 14px rgba(0,122,255,0.3);
+}
+.setup-btn:hover {
+  box-shadow: 0 6px 20px rgba(0,122,255,0.4);
+  transform: translateY(-1px);
+}
+.setup-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ── Search Bar ── */
+.search-row {
+  margin-bottom: 16px;
+}
+
+.search-input-wrap {
+  position: relative;
+}
+
+.search-input-wrap .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 40px 0 40px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--text-1);
+  font-family: inherit;
+  transition: all 0.25s var(--ease);
+  outline: none;
+}
+.search-input::placeholder {
+  color: var(--text-4);
+}
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--divider);
+  color: var(--text-3);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s var(--ease);
+}
+.search-clear:hover {
+  background: var(--border);
+  color: var(--text-2);
+}
+
+/* ── Filter Tabs (iOS Segmented Control) ── */
+.filter-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+
+.filter-tab {
+  padding: 7px 16px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.filter-tab:hover {
+  background: rgba(0,0,0,0.04);
+}
+.filter-tab.active {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,122,255,0.25);
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 5px;
+  background: rgba(0,0,0,0.06);
+  color: inherit;
+}
+
+.filter-tab.active .tab-count {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ── Toolbar ── */
+.content-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.result-count {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  box-shadow: 0 2px 8px rgba(0,122,255,0.25);
+}
+.create-btn:hover {
+  box-shadow: 0 4px 14px rgba(0,122,255,0.35);
+  transform: translateY(-1px);
+}
+.create-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.create-btn .plus-icon {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* ── Card Grid ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+/* ── Article Card ── */
+.article-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px 20px 16px;
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  animation: cardIn 0.4s var(--ease) backwards;
+}
+
+.article-card:nth-child(1)  { animation-delay: 0.02s; }
+.article-card:nth-child(2)  { animation-delay: 0.04s; }
+.article-card:nth-child(3)  { animation-delay: 0.06s; }
+.article-card:nth-child(4)  { animation-delay: 0.08s; }
+.article-card:nth-child(5)  { animation-delay: 0.10s; }
+.article-card:nth-child(6)  { animation-delay: 0.12s; }
+.article-card:nth-child(7)  { animation-delay: 0.14s; }
+.article-card:nth-child(8)  { animation-delay: 0.16s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.article-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.article-card.selected {
+  box-shadow: var(--shadow-card-hover), 0 0 0 2px var(--accent);
+}
+
+.card-new-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.15);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 1.45;
+  flex: 1;
+  word-break: break-word;
+}
+
+.card-date {
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.card-notes {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--divider);
+}
+
+.file-count-label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ── Stage Pill ── */
+.stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.stage-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stage-review     { background: var(--purple-bg); color: var(--purple); }
+.stage-review .stage-dot     { background: var(--purple); }
+.stage-image_editing { background: var(--indigo-bg); color: var(--indigo); }
+.stage-image_editing .stage-dot { background: var(--indigo); }
+.stage-layout      { background: var(--teal-bg); color: #0EA5E9; }
+.stage-layout .stage-dot      { background: #0EA5E9; }
+.stage-draft       { background: var(--green-bg); color: #059669; }
+.stage-draft .stage-dot       { background: var(--green); }
+.stage-published   { background: var(--accent-bg); color: var(--accent); }
+.stage-published .stage-dot   { background: var(--accent); }
+.stage-discarded   { background: var(--gray-bg); color: var(--gray); }
+.stage-discarded .stage-dot   { background: var(--gray); }
+
+/* ── Detail Panel (Slide-in) ── */
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  z-index: 200;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.detail-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 440px;
+  max-width: 100vw;
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 20px 24px 16px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.4;
+  flex: 1;
+  letter-spacing: -0.3px;
+}
+
+.panel-close {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--divider);
+  color: var(--text-2);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s var(--ease);
+  margin-top: -2px;
+}
+.panel-close:hover {
+  background: var(--border);
+  color: var(--text-1);
+}
+.panel-close:active {
+  transform: scale(0.9);
+}
+
+.panel-rename-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--divider);
+  color: var(--text-3);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.panel-rename-btn:hover {
+  background: var(--border);
+  color: var(--text-2);
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.panel-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* ── Workflow Stages (iOS Segmented) ── */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stage-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  font-family: inherit;
+}
+.stage-option:hover {
+  border-color: var(--text-4);
+}
+.stage-option:active {
+  transform: scale(0.96);
+}
+
+.stage-option.active {
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+}
+
+.stage-option .stage-option-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  transition: all 0.2s var(--ease);
+}
+
+.stage-option .stage-option-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: color 0.2s var(--ease);
+}
+
+.stage-option.active .stage-option-label {
+  color: white;
+}
+.stage-option.active .stage-option-dot {
+  background: rgba(255,255,255,0.7) !important;
+}
+
+/* Stage option active colors */
+.stage-option.s-review.active     { background: var(--purple); }
+.stage-option.s-image_editing.active { background: var(--indigo); }
+.stage-option.s-layout.active     { background: #0EA5E9; }
+.stage-option.s-draft.active      { background: var(--green); }
+.stage-option.s-published.active  { background: var(--accent); }
+.stage-option.s-discarded.active  { background: var(--gray); }
+
+/* Stage option dot colors (inactive) */
+.stage-option.s-review .stage-option-dot     { background: var(--purple); }
+.stage-option.s-image_editing .stage-option-dot { background: var(--indigo); }
+.stage-option.s-layout .stage-option-dot     { background: #0EA5E9; }
+.stage-option.s-draft .stage-option-dot      { background: var(--green); }
+.stage-option.s-published .stage-option-dot  { background: var(--accent); }
+.stage-option.s-discarded .stage-option-dot  { background: var(--gray); }
+
+/* ── Panel Form Fields ── */
+.panel-date-picker {
+  width: 100%;
+}
+.panel-date-picker .el-input__wrapper {
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 0 0 1.5px var(--border) inset !important;
+}
+.panel-date-picker .el-input__wrapper:hover {
+  box-shadow: 0 0 0 1.5px var(--text-4) inset !important;
+}
+.panel-date-picker .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1.5px var(--accent) inset !important;
+}
+
+.panel-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--text-1);
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: all 0.25s var(--ease);
+}
+.panel-textarea::placeholder {
+  color: var(--text-4);
+}
+.panel-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+/* ── Attachments ── */
+.attachment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s var(--ease);
+  font-size: 13px;
+  color: var(--text-1);
+}
+.attachment-item:hover {
+  background: var(--bg);
+}
+
+.attachment-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.attachment-name {
+  flex: 1;
+  word-break: break-all;
+  line-height: 1.4;
+}
+
+.attachment-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-4);
+  font-size: 13px;
+}
+
+/* ── Panel Footer ── */
+.panel-footer {
+  padding: 16px 24px;
+  border-top: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.panel-footer-btn:hover {
+  background: var(--border);
+  color: var(--text-1);
+}
+.panel-footer-btn:active {
+  transform: scale(0.98);
+}
+
+/* ── Panel Transition ── */
+.panel-slide-enter-active { transition: transform 0.35s var(--spring); }
+.panel-slide-leave-active { transition: transform 0.28s var(--ease); }
+.panel-slide-enter-from,
+.panel-slide-leave-to { transform: translateX(100%); }
+
+.backdrop-fade-enter-active { transition: opacity 0.25s var(--ease); }
+.backdrop-fade-leave-active { transition: opacity 0.2s var(--ease); }
+.backdrop-fade-enter-from,
+.backdrop-fade-leave-to { opacity: 0; }
+
+/* ── Empty States ── */
+.empty-state {
+  text-align: center;
+  padding: 72px 24px;
+  animation: fadeIn 0.5s var(--ease);
+}
+
+.empty-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 32px;
+  color: var(--text-4);
+}
+
+.empty-state h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ── Loading ── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  gap: 14px;
+}
+
+.loading-spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ── Auto-save Toast ── */
+.save-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-1);
+  color: white;
+  padding: 10px 22px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 300;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  pointer-events: none;
+}
+
+.save-toast-enter-active { transition: all 0.3s var(--spring); }
+.save-toast-leave-active { transition: all 0.25s var(--ease); }
+.save-toast-enter-from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+.save-toast-leave-to   { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+
+/* ── Settings Dialog ── */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.settings-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 400px;
+  max-width: calc(100vw - 40px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.settings-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 8px;
+}
+
+.settings-card p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.settings-btn {
+  padding: 9px 22px;
+  border-radius: var(--radius-full);
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.settings-btn.cancel {
+  background: var(--divider);
+  color: var(--text-2);
+}
+.settings-btn.cancel:hover {
+  background: var(--border);
+}
+.settings-btn.primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,122,255,0.25);
+}
+.settings-btn.primary:hover {
+  box-shadow: 0 4px 14px rgba(0,122,255,0.35);
+}
+.settings-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Rename Dialog ── */
+.rename-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.rename-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.rename-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.rename-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  color: var(--text-1);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s var(--ease);
+}
+.rename-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+.rename-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* ── Element Plus Overrides ── */
+.el-message { border-radius: var(--radius-full) !important; }
+
+.el-dialog { border-radius: var(--radius-lg) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.12) !important; }
+.el-dialog__header { padding: 20px 24px 14px !important; border-bottom: 0.5px solid var(--border); }
+.el-dialog__title { font-weight: 700 !important; font-size: 16px !important; }
+.el-dialog__body { padding: 20px 24px !important; }
+.el-dialog__footer { padding: 10px 24px 20px !important; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-4); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .app-header { padding: 0 16px; }
+  .app-title { display: none; }
+  .main-content { padding: 16px 16px 32px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .detail-panel { width: 100%; }
+  .stage-grid { grid-template-columns: repeat(2, 1fr); }
+  .filter-tabs { gap: 4px; }
+  .filter-tab { padding: 6px 12px; font-size: 12px; }
+}
+
+@media (max-width: 480px) {
+  .setup-screen h1 { font-size: 20px; }
+  .settings-card, .rename-card { padding: 22px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header class="app-header" v-if="hasRoot || loading">
+    <div class="header-left">
+      <div class="app-logo">稿</div>
+      <span class="app-title">稿件管理</span>
+    </div>
+    <div class="header-right" v-if="hasRoot">
+      <a href="https://mp.weixin.qq.com/" target="_blank" class="header-btn" title="微信公众平台">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </a>
+      <a href="https://xiumi.us/#/" target="_blank" class="header-btn" title="秀米编辑器">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </a>
+      <button class="header-btn" @click="showSettings = true" title="设置">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Main ── -->
+  <main class="main-content">
+
+    <!-- Setup Screen -->
+    <div class="setup-screen" v-if="!hasRoot && !loading">
+      <div class="setup-icon">✦</div>
+      <h1>开始使用</h1>
+      <p>选择你的稿件存放位置，<br>我们会自动帮你整理所有内容</p>
+      <button class="setup-btn" @click="openFolderPicker" :disabled="picking">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        选择稿件库
+      </button>
+    </div>
+
+    <!-- Content -->
+    <template v-if="hasRoot">
+
+      <!-- Search -->
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input
+            type="text"
+            class="search-input"
+            v-model="searchQuery"
+            placeholder="搜索稿件..."
+          />
+          <button class="search-clear" v-if="searchQuery" @click="searchQuery = ''">✕</button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <button
+          v-for="tab in filterTabs"
+          :key="tab.key"
+          class="filter-tab"
+          :class="{ active: activeFilter === tab.key }"
+          @click="activeFilter = tab.key"
+        >
+          {{ tab.label }}
+          <span class="tab-count" v-if="tab.count > 0">{{ tab.count }}</span>
+        </button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="content-toolbar">
+        <span class="result-count">{{ filteredManuscripts.length }} 篇稿件</span>
+        <button class="create-btn" @click="showCreateDialog = true">
+          <span class="plus-icon">+</span>
+          新建
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" v-if="loading">
+        <div class="loading-spinner"></div>
+        <span class="loading-text">加载中</span>
+      </div>
+
+      <!-- Empty States -->
+      <div class="empty-state" v-else-if="filteredManuscripts.length === 0 && searchQuery">
+        <div class="empty-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3>没有找到</h3>
+        <p>试试其他关键词</p>
+      </div>
+
+      <div class="empty-state" v-else-if="filteredManuscripts.length === 0 && activeFilter === 'workspace'">
+        <div class="empty-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h3>所有稿件都已完成</h3>
+        <p>没有正在处理中的稿件</p>
+      </div>
+
+      <div class="empty-state" v-else-if="filteredManuscripts.length === 0 && activeFilter !== 'workspace'">
+        <div class="empty-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+        </div>
+        <h3>暂无此类稿件</h3>
+        <p>创建新稿件时会自动归入对应阶段</p>
+      </div>
+
+      <div class="empty-state" v-else-if="filteredManuscripts.length === 0">
+        <div class="empty-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <h3>还没有稿件</h3>
+        <p>点击「新建」开始你的第一篇内容</p>
+      </div>
+
+      <!-- Card Grid -->
+      <div class="card-grid" v-else>
+        <div
+          class="article-card"
+          :class="{ selected: showDetail && currentManuscript && currentManuscript.name === m.name }"
+          v-for="m in filteredManuscripts"
+          :key="m.name"
+          @click="openDetail(m)"
+        >
+          <div class="card-new-badge" v-if="m.is_new"></div>
+          <div class="card-top">
+            <span class="card-name">{{ m.name }}</span>
+            <span class="card-date">{{ m.created_date || '' }}</span>
+          </div>
+          <div class="card-notes" v-if="m.notes">{{ m.notes }}</div>
+          <div class="card-bottom">
+            <span :class="'stage-pill stage-' + getStage(m)">
+              <span class="stage-dot"></span>
+              {{ getStageLabel(m) }}
+            </span>
+            <span class="file-count-label" v-if="m.files && m.files.length > 0">{{ m.files.length }} 个附件</span>
+          </div>
+        </div>
+      </div>
+
+    </template>
+  </main>
+
+  <!-- ── Detail Panel ── -->
+  <transition name="backdrop-fade">
+    <div class="panel-backdrop" v-if="showDetail" @click="closePanel"></div>
+  </transition>
+  <transition name="panel-slide">
+    <div class="detail-panel" v-if="showDetail && currentManuscript">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2 class="panel-title">{{ currentManuscript.name }}</h2>
+          <button class="panel-close" @click="closePanel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <button class="panel-rename-btn" @click="startRename">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          重命名
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <!-- Workflow Stage -->
+        <div>
+          <div class="panel-section-label">当前阶段</div>
+          <div class="stage-grid">
+            <button
+              v-for="stage in stageOptions"
+              :key="stage.value"
+              class="stage-option"
+              :class="['s-' + stage.value, { active: workflowStage === stage.value }]"
+              @click="workflowStage = stage.value"
+            >
+              <span class="stage-option-dot"></span>
+              <span class="stage-option-label">{{ stage.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div>
+          <div class="panel-section-label">创建日期</div>
+          <el-date-picker
+            v-model="editForm.created_date"
+            type="date"
+            placeholder="选择日期"
+            format="YYYY 年 M 月 D 日"
+            value-format="YYYY-MM-DD"
+            class="panel-date-picker"
+            style="width: 100%"
+          />
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <div class="panel-section-label">备注</div>
+          <textarea
+            class="panel-textarea"
+            v-model="editForm.notes"
+            placeholder="记录想法、待办事项或关键信息..."
+          ></textarea>
+        </div>
+
+        <!-- Attachments -->
+        <div>
+          <div class="panel-section-label">附件 ({{ attachmentFiles.length }})</div>
+          <div class="attachment-list" v-if="attachmentFiles.length > 0">
+            <div class="attachment-item" v-for="f in attachmentFiles" :key="f">
+              <span class="attachment-icon">{{ fileIcon(f) }}</span>
+              <span class="attachment-name">{{ f }}</span>
+            </div>
+          </div>
+          <div class="attachment-empty" v-else>
+            暂无附件
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <button class="panel-footer-btn" @click="openFolder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          在电脑中查看文件
+        </button>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ── Auto-save Toast ── -->
+  <transition name="save-toast">
+    <div class="save-toast" v-if="showSaveToast">已保存</div>
+  </transition>
+
+  <!-- ── Settings Dialog ── -->
+  <transition name="backdrop-fade">
+    <div class="settings-overlay" v-if="showSettings" @click.self="showSettings = false">
+      <div class="settings-card">
+        <h3>稿件库位置</h3>
+        <p>当前稿件存放在你选择的位置中。<br>如需更换，请点击下方按钮重新选择。</p>
+        <div class="settings-actions">
+          <button class="settings-btn cancel" @click="showSettings = false">关闭</button>
+          <button class="settings-btn primary" @click="changeLibrary">更换位置</button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ── Create Dialog ── -->
+  <transition name="backdrop-fade">
+    <div class="rename-overlay" v-if="showCreateDialog" @click.self="showCreateDialog = false">
+      <div class="rename-card">
+        <h3>新建稿件</h3>
+        <input
+          class="rename-input"
+          v-model="newName"
+          placeholder="输入稿件名称"
+          @keyup.enter="createManuscript"
+          ref="createInput"
+        />
+        <div class="rename-actions">
+          <button class="settings-btn cancel" @click="showCreateDialog = false">取消</button>
+          <button class="settings-btn primary" @click="createManuscript" :disabled="creating">创建</button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ── Rename Dialog ── -->
+  <transition name="backdrop-fade">
+    <div class="rename-overlay" v-if="showRenameDialog" @click.self="showRenameDialog = false">
+      <div class="rename-card">
+        <h3>重命名</h3>
+        <input
+          class="rename-input"
+          v-model="renameInput"
+          placeholder="输入新名称"
+          @keyup.enter="doRename"
+        />
+        <div class="rename-actions">
+          <button class="settings-btn cancel" @click="showRenameDialog = false">取消</button>
+          <button class="settings-btn primary" @click="doRename" :disabled="renaming">确认</button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
+
+const app = createApp({
+  setup() {
+    // ── State ──
+    const hasRoot = ref(false);
+    const manuscripts = ref([]);
+    const loading = ref(false);
+
+    // Search & filter
+    const searchQuery = ref('');
+    const activeFilter = ref('workspace');
+
+    // Detail panel
+    const showDetail = ref(false);
+    const currentManuscript = ref(null);
+    const editForm = ref({ created_date: '', main_status: '', tags: [], notes: '' });
+    const isSaving = ref(false);
+    const showSaveToast = ref(false);
+    let saveToastTimer = null;
+
+    // Dialogs
+    const showSettings = ref(false);
+    const showCreateDialog = ref(false);
+    const newName = ref('');
+    const creating = ref(false);
+    const showRenameDialog = ref(false);
+    const renameInput = ref('');
+    const renaming = ref(false);
+    const picking = ref(false);
+
+    // Auto-save debounce
+    let notesTimer = null;
+
+    // ── Stage options ──
+    const stageOptions = [
+      { label: '审稿', value: 'review' },
+      { label: 'P图', value: 'image_editing' },
+      { label: '排版', value: 'layout' },
+      { label: '待发', value: 'draft' },
+      { label: '已发', value: 'published' },
+      { label: '归档', value: 'discarded' },
+    ];
+
+    const STAGE_LABELS = {
+      review: '审稿', image_editing: 'P图', layout: '排版',
+      draft: '待发', published: '已发', discarded: '归档',
+    };
+
+    // ── Computed ──
+
+    const workflowStage = computed({
+      get() {
+        const f = editForm.value;
+        if (f.tags && f.tags.length > 0) return f.tags[0];
+        return f.main_status || '';
+      },
+      set(val) {
+        if (!currentManuscript.value) return;
+        if (['review', 'image_editing', 'layout'].includes(val)) {
+          editForm.value.tags = [val];
+          editForm.value.main_status = '';
+        } else if (val) {
+          editForm.value.main_status = val;
+          editForm.value.tags = [];
+        } else {
+          editForm.value.main_status = '';
+          editForm.value.tags = [];
+        }
+        nextTick(() => saveManuscript());
+      }
+    });
+
+    const attachmentFiles = computed(() => {
+      if (!currentManuscript.value || !currentManuscript.value.files) return [];
+      return currentManuscript.value.files;
+    });
+
+    function getStage(m) {
+      if (m.tags && m.tags.length > 0) return m.tags[0];
+      return m.main_status || 'processing';
+    }
+
+    function getStageLabel(m) {
+      if (m.tags && m.tags.length > 0) return STAGE_LABELS[m.tags[0]] || m.tags[0];
+      return STAGE_LABELS[m.main_status] || '处理中';
+    }
+
+    // Helper: check if article is in an active (working) stage
+    function isStageActive(m) {
+      if (m.tags && m.tags.length > 0) return true;
+      return m.main_status === 'draft' || !m.main_status || m.main_status === '';
+    }
+
+    // Filter tabs with counts
+    const filterTabs = computed(() => {
+      const list = manuscripts.value;
+      const count = (fn) => list.filter(fn).length;
+      const activeCount = count(m => isStageActive(m));
+      return [
+        { key: 'workspace', label: '工作台', count: activeCount },
+        { key: 'review', label: '审稿', count: count(m => m.tags && m.tags.includes('review')) },
+        { key: 'image_editing', label: 'P图', count: count(m => m.tags && m.tags.includes('image_editing')) },
+        { key: 'layout', label: '排版', count: count(m => m.tags && m.tags.includes('layout')) },
+        { key: 'draft', label: '待发', count: count(m => m.main_status === 'draft') },
+        { key: 'published', label: '已发', count: count(m => m.main_status === 'published') },
+        { key: 'discarded', label: '归档', count: count(m => m.main_status === 'discarded') },
+      ];
+    });
+
+    const filteredManuscripts = computed(() => {
+      let list = [...manuscripts.value];
+
+      // Filter by stage
+      const f = activeFilter.value;
+      if (f === 'workspace') {
+        list = list.filter(m => isStageActive(m));
+      } else if (['review', 'image_editing', 'layout'].includes(f)) {
+        list = list.filter(m => m.tags && m.tags.includes(f));
+      } else if (f && f !== 'all') {
+        list = list.filter(m => m.main_status === f);
+      }
+
+      // Search
+      if (searchQuery.value.trim()) {
+        const q = searchQuery.value.toLowerCase();
+        list = list.filter(m =>
+          m.name.toLowerCase().includes(q) ||
+          (m.notes && m.notes.toLowerCase().includes(q))
+        );
+      }
+
+      // Smart sort: active first, then published, then archived; within each group by date desc
+      function sortPriority(m) {
+        if (isStageActive(m)) return 0;
+        if (m.main_status === 'published') return 1;
+        return 2; // discarded
+      }
+      list.sort((a, b) => {
+        const pa = sortPriority(a);
+        const pb = sortPriority(b);
+        if (pa !== pb) return pa - pb;
+        const da = a.created_date || '';
+        const db = b.created_date || '';
+        if (da !== db) return db.localeCompare(da);
+        return a.name.localeCompare(b.name, 'zh');
+      });
+
+      return list;
+    });
+
+    // ── API ──
+    const api = {
+      async getState() {
+        const res = await fetch('/api/state');
+        return res.json();
+      },
+      async selectRoot(path) {
+        const res = await fetch('/api/select-root', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path }),
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || '请求失败'); }
+        return res.json();
+      },
+      async getManuscripts() {
+        const res = await fetch('/api/manuscripts');
+        if (!res.ok) throw new Error('获取列表失败');
+        return res.json();
+      },
+      async createManuscript(name) {
+        const res = await fetch('/api/create-manuscript', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || '创建失败'); }
+        return res.json();
+      },
+      async getDetail(name) {
+        const res = await fetch('/api/manuscript/' + encodeURIComponent(name));
+        if (!res.ok) throw new Error('获取详情失败');
+        return res.json();
+      },
+      async updateManuscript(name, data) {
+        const res = await fetch('/api/manuscript/' + encodeURIComponent(name), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || '保存失败'); }
+        return res.json();
+      },
+      async renameManuscript(name, newName) {
+        const res = await fetch('/api/rename-manuscript/' + encodeURIComponent(name), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ new_name: newName }),
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || '重命名失败'); }
+        return res.json();
+      },
+      async openFolder(name) {
+        const res = await fetch('/api/open-folder/' + encodeURIComponent(name));
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || '无法打开'); }
+        return res.json();
+      },
+      async pickDirectory() {
+        const res = await fetch('/api/pick-directory');
+        return res.json();
+      },
+    };
+
+    // ── Methods ──
+
+    async function loadState() {
+      try {
+        const state = await api.getState();
+        if (state.has_root) {
+          hasRoot.value = true;
+          await loadManuscripts();
+        }
+      } catch (e) {
+        console.error('加载状态失败:', e);
+      }
+    }
+
+    async function loadManuscripts() {
+      loading.value = true;
+      try {
+        const data = await api.getManuscripts();
+        manuscripts.value = data.manuscripts;
+      } catch (e) {
+        ElementPlus.ElMessage.error('加载失败: ' + e.message);
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    async function openFolderPicker() {
+      if (picking.value) return;
+      picking.value = true;
+      try {
+        const data = await api.pickDirectory();
+        if (data.path) {
+          loading.value = true;
+          try {
+            const result = await api.selectRoot(data.path);
+            hasRoot.value = true;
+            manuscripts.value = result.manuscripts;
+            if (result.newly_created && result.newly_created.length > 0) {
+              ElementPlus.ElMessage.info('已自动识别 ' + result.newly_created.length + ' 篇稿件');
+            }
+          } finally {
+            loading.value = false;
+          }
+        }
+      } catch (e) {
+        ElementPlus.ElMessage.error('选择位置失败: ' + e.message);
+      } finally {
+        picking.value = false;
+      }
+    }
+
+    function changeLibrary() {
+      showSettings.value = false;
+      openFolderPicker();
+    }
+
+    async function createManuscript() {
+      const name = newName.value.trim();
+      if (!name) return;
+      creating.value = true;
+      try {
+        await api.createManuscript(name);
+        showCreateDialog.value = false;
+        newName.value = '';
+        ElementPlus.ElMessage.success('创建成功');
+        await loadManuscripts();
+      } catch (e) {
+        ElementPlus.ElMessage.error(e.message);
+      } finally {
+        creating.value = false;
+      }
+    }
+
+    async function openDetail(m) {
+      try {
+        const detail = await api.getDetail(m.name);
+        currentManuscript.value = detail;
+        editForm.value = {
+          created_date: detail.created_date || '',
+          main_status: detail.main_status || '',
+          tags: [...(detail.tags || [])],
+          notes: detail.notes || '',
+        };
+        showDetail.value = true;
+        // Clear "new" badge
+        const idx = manuscripts.value.findIndex(x => x.name === detail.name);
+        if (idx >= 0) manuscripts.value[idx].is_new = false;
+      } catch (e) {
+        ElementPlus.ElMessage.error(e.message);
+      }
+    }
+
+    function closePanel() {
+      showDetail.value = false;
+      // Cancel pending notes save
+      if (notesTimer) { clearTimeout(notesTimer); notesTimer = null; }
+    }
+
+    async function saveManuscript() {
+      if (!currentManuscript.value || isSaving.value) return;
+      isSaving.value = true;
+      try {
+        const result = await api.updateManuscript(currentManuscript.value.name, {
+          created_date: editForm.value.created_date ?? null,
+          main_status: editForm.value.main_status ?? null,
+          tags: editForm.value.tags ?? [],
+          notes: editForm.value.notes ?? '',
+        });
+        currentManuscript.value = result;
+        editForm.value = {
+          created_date: result.created_date || '',
+          main_status: result.main_status || '',
+          tags: [...(result.tags || [])],
+          notes: result.notes || '',
+        };
+        // Update list
+        const idx = manuscripts.value.findIndex(m => m.name === result.name);
+        if (idx >= 0) {
+          manuscripts.value.splice(idx, 1, { ...manuscripts.value[idx], ...result, is_new: false });
+        }
+        // Show toast
+        flashSaveToast();
+      } catch (e) {
+        ElementPlus.ElMessage.error('保存失败: ' + e.message);
+      } finally {
+        isSaving.value = false;
+      }
+    }
+
+    function flashSaveToast() {
+      showSaveToast.value = true;
+      if (saveToastTimer) clearTimeout(saveToastTimer);
+      saveToastTimer = setTimeout(() => { showSaveToast.value = false; }, 1500);
+    }
+
+    function startRename() {
+      if (!currentManuscript.value) return;
+      renameInput.value = currentManuscript.value.name;
+      showRenameDialog.value = true;
+    }
+
+    async function doRename() {
+      const name = renameInput.value.trim();
+      if (!name || !currentManuscript.value) return;
+      renaming.value = true;
+      try {
+        const result = await api.renameManuscript(currentManuscript.value.name, name);
+        showRenameDialog.value = false;
+        ElementPlus.ElMessage.success('已重命名');
+        await loadManuscripts();
+        const detail = await api.getDetail(result.new_name);
+        currentManuscript.value = detail;
+        editForm.value = {
+          created_date: detail.created_date || '',
+          main_status: detail.main_status || '',
+          tags: [...(detail.tags || [])],
+          notes: detail.notes || '',
+        };
+      } catch (e) {
+        ElementPlus.ElMessage.error(e.message);
+      } finally {
+        renaming.value = false;
+      }
+    }
+
+    async function openFolder() {
+      if (!currentManuscript.value) return;
+      try {
+        await api.openFolder(currentManuscript.value.name);
+      } catch (e) {
+        ElementPlus.ElMessage.error(e.message);
+      }
+    }
+
+    function fileIcon(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) return '🖼️';
+      if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
+      if (['docx','doc'].includes(ext)) return '📄';
+      if (['pdf'].includes(ext)) return '📑';
+      if (['mp4','avi','mov','mkv'].includes(ext)) return '🎬';
+      if (['xlsx','xls','csv'].includes(ext)) return '📊';
+      if (['pptx','ppt'].includes(ext)) return '📋';
+      return '📎';
+    }
+
+    // ── Watchers (Auto-save) ──
+
+    // Date change: immediate save
+    watch(() => editForm.value.created_date, (newVal, oldVal) => {
+      if (oldVal === undefined || isSaving.value) return;
+      if (newVal === oldVal) return;
+      saveManuscript();
+    });
+
+    // Notes change: debounced save
+    watch(() => editForm.value.notes, () => {
+      if (notesTimer) clearTimeout(notesTimer);
+      if (!currentManuscript.value) return;
+      notesTimer = setTimeout(() => {
+        if (!isSaving.value && currentManuscript.value) {
+          saveManuscript();
+        }
+      }, 1200);
+    });
+
+    // Reset notes timer when panel closes
+    watch(showDetail, (val) => {
+      if (!val && notesTimer) {
+        clearTimeout(notesTimer);
+        notesTimer = null;
+      }
+    });
+
+    // Focus inputs when dialogs open
+    watch(showCreateDialog, (val) => {
+      if (val) nextTick(() => {
+        const el = document.querySelector('.rename-overlay .rename-input');
+        if (el) el.focus();
+      });
+    });
+
+    watch(showRenameDialog, (val) => {
+      if (val) nextTick(() => {
+        const el = document.querySelectorAll('.rename-overlay .rename-input');
+        if (el.length > 0) el[el.length - 1].focus();
+      });
+    });
+
+    // Keyboard: Escape to close
+    onMounted(() => {
+      loadState();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (showRenameDialog.value) { showRenameDialog.value = false; return; }
+          if (showCreateDialog.value) { showCreateDialog.value = false; return; }
+          if (showSettings.value) { showSettings.value = false; return; }
+          if (showDetail.value) { closePanel(); return; }
+        }
+      });
+    });
+
+    return {
+      hasRoot, manuscripts, loading,
+      searchQuery, activeFilter,
+      showDetail, currentManuscript, editForm,
+      isSaving, showSaveToast,
+      showSettings,
+      showCreateDialog, newName, creating,
+      showRenameDialog, renameInput, renaming, picking,
+      stageOptions, workflowStage, attachmentFiles,
+      filterTabs, filteredManuscripts,
+      getStage, getStageLabel, fileIcon,
+      openFolderPicker, changeLibrary,
+      createManuscript, openDetail, closePanel,
+      startRename, doRename, openFolder,
+    };
+  },
+});
+
+const epLocale = window.ElementPlusLocaleZhCn || (window.ElementPlus && window.ElementPlus.localeZhCn) || undefined;
+app.use(ElementPlus, epLocale ? { locale: epLocale } : {});
+app.mount('#app');
+</script>
+</body>
+</html>
