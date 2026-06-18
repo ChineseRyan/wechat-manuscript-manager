@@ -517,15 +517,33 @@ def api_get_state():
 
 # ── 系统目录选择器 ─────────────────────────────────────────
 def _pick_directory_windows() -> str:
-    """Windows: 使用 ctypes 调用 SHBrowseForFolder API（线程安全，无回退）"""
+    """Windows: 使用 tkinter 打开目录选择对话框"""
     import logging
+    import traceback
     logger = logging.getLogger("directory_picker")
 
+    # ── 方案 A: tkinter（优先，简单可靠）──
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        folder_path = filedialog.askdirectory(title="选择稿件根目录")
+        root.destroy()
+        if folder_path:
+            logger.info("tkinter success: %s", folder_path)
+            return str(Path(folder_path).resolve())
+        logger.info("tkinter: user cancelled")
+        return ""
+    except Exception:
+        logger.warning("tkinter failed: %s", traceback.format_exc())
+
+    # ── 方案 B: ctypes Shell API 回退 ──
     try:
         import ctypes
         from ctypes import wintypes, Structure, byref, create_unicode_buffer
 
-        # Initialize COM for this thread
         ctypes.windll.ole32.CoInitialize(None)
 
         BIF_RETURNONLYFSDIRS = 0x0001
@@ -547,6 +565,10 @@ def _pick_directory_windows() -> str:
 
         shell32 = ctypes.windll.shell32
         ole32 = ctypes.windll.ole32
+        shell32.SHBrowseForFolderW.argtypes = [ctypes.c_void_p]
+        shell32.SHBrowseForFolderW.restype = ctypes.c_void_p
+        shell32.SHGetPathFromIDListW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
+        shell32.SHGetPathFromIDListW.restype = wintypes.BOOL
 
         display_name = create_unicode_buffer(260)
         bi = BROWSEINFO()
@@ -561,17 +583,15 @@ def _pick_directory_windows() -> str:
             if shell32.SHGetPathFromIDListW(pidl, path_buf):
                 p = path_buf.value
                 if p:
-                    logger.info("ctypes SHBrowseForFolder succeeded: %s", p)
+                    logger.info("ctypes fallback success: %s", p)
                     ole32.CoTaskMemFree(pidl)
                     return str(Path(p).resolve())
             ole32.CoTaskMemFree(pidl)
-            logger.info("SHBrowseForFolder: user cancelled or empty path")
-        else:
-            logger.info("SHBrowseForFolder: user cancelled")
-        return ""
-    except Exception as e:
-        logger.warning("ctypes directory picker failed: %s", e)
-        return ""
+        logger.info("ctypes fallback: user cancelled or failed")
+    except Exception:
+        logger.warning("ctypes fallback also failed: %s", traceback.format_exc())
+
+    return ""
 
 
 def _pick_directory_macos() -> str:

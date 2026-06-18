@@ -11,7 +11,7 @@ block_cipher = None
 # 项目根目录
 # 注意：若路径含中文字符，SPECPATH 可能解析异常（路径被截断），
 # 此时请改为绝对路径字符串，例如: PROJECT_DIR = r'D:\project\公众号文章管理'
-PROJECT_DIR = os.path.dirname(os.path.abspath(SPECPATH))
+PROJECT_DIR = r'D:\project\公众号文章管理'  # os.path.dirname(os.path.abspath(SPECPATH))
 
 a = Analysis(
     [os.path.join(PROJECT_DIR, 'launch.pyw')],
@@ -62,7 +62,6 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        'tkinter',
         'matplotlib',
         'numpy',
         'scipy',

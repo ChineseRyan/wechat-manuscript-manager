@@ -1599,26 +1599,41 @@ const app = createApp({
 
     async function openFolderPicker() {
       if (picking.value) return;
+      console.log('[openFolderPicker] start');
       picking.value = true;
       try {
+        console.log('[openFolderPicker] calling api.pickDirectory...');
         const data = await api.pickDirectory();
-        if (data.path) {
-          loading.value = true;
-          try {
-            const result = await api.selectRoot(data.path);
-            hasRoot.value = true;
-            manuscripts.value = result.manuscripts;
-            if (result.newly_created && result.newly_created.length > 0) {
-              ElementPlus.ElMessage.info('已自动识别 ' + result.newly_created.length + ' 篇稿件');
-            }
-          } finally {
-            loading.value = false;
+        console.log('[openFolderPicker] pickDirectory returned:', JSON.stringify(data));
+        if (!data.path) {
+          // 用户取消或系统对话框调起失败
+          if (data.error) {
+            console.warn('[openFolderPicker] pickDirectory error:', data.error);
+            ElementPlus.ElMessage.warning('未能打开目录选择器: ' + data.error);
+          } else {
+            console.log('[openFolderPicker] user cancelled or empty path');
           }
+          return;
+        }
+        console.log('[openFolderPicker] calling api.selectRoot with path:', data.path);
+        loading.value = true;
+        try {
+          const result = await api.selectRoot(data.path);
+          console.log('[openFolderPicker] selectRoot returned:', JSON.stringify({ total: result.total, newly: result.newly_created }));
+          hasRoot.value = true;
+          manuscripts.value = result.manuscripts;
+          if (result.newly_created && result.newly_created.length > 0) {
+            ElementPlus.ElMessage.info('已自动识别 ' + result.newly_created.length + ' 篇稿件');
+          }
+        } finally {
+          loading.value = false;
         }
       } catch (e) {
+        console.error('[openFolderPicker] error:', e);
         ElementPlus.ElMessage.error('选择位置失败: ' + e.message);
       } finally {
         picking.value = false;
+        console.log('[openFolderPicker] end');
       }
     }
 
