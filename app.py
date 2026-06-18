@@ -1,5 +1,5 @@
 """
-公众号稿件管理工具 - 后端服务
+鲁公公众号管理工具 - 后端服务
 FastAPI 应用，提供 RESTful API
 """
 import json
@@ -275,7 +275,7 @@ def open_folder_in_system(path: Path):
 
 
 # ── FastAPI 应用 ───────────────────────────────────────────
-app = FastAPI(title="公众号稿件管理工具", version="1.0.0")
+app = FastAPI(title="鲁公公众号管理工具", version="1.0.0")
 
 
 # ── Pydantic 模型 ──────────────────────────────────────────
@@ -698,11 +698,11 @@ if __name__ == "__main__":
     if not is_port_available(port):
         try:
             port = find_available_port(port + 1)
-            print(f"[公众号稿件管理工具] 端口 {config_port} 已被占用，自动切换至 {port}")
+            print(f"[鲁公公众号管理工具] 端口 {config_port} 已被占用，自动切换至 {port}")
         except RuntimeError as e:
-            print(f"[公众号稿件管理工具] 错误: {e}")
+            print(f"[鲁公公众号管理工具] 错误: {e}")
             sys.exit(1)
 
-    print(f"[公众号稿件管理工具] 启动中...")
+    print(f"[鲁公公众号管理工具] 启动中...")
     print(f"访问地址: http://localhost:{port}")
     uvicorn.run(app, host="0.0.0.0", port=port)

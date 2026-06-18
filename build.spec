@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-公众号稿件管理工具 - PyInstaller 打包配置
+鲁公公众号管理工具 - PyInstaller 打包配置
 用法: pyinstaller build.spec
 """
 
@@ -83,7 +83,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='公众号稿件管理',
+    name='鲁公公众号管理工具',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

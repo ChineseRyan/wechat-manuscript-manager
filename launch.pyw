@@ -1,5 +1,5 @@
 """
-公众号稿件管理工具 - 桌面应用启动器
+鲁公公众号管理工具 - 桌面应用启动器
 双击此文件即可打开原生窗口（pythonw.exe 无控制台）
 """
 import logging
@@ -87,7 +87,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     window = webview.create_window(
-        "公众号稿件管理",
+        "鲁公公众号管理工具",
         url=f"http://127.0.0.1:{port}",
         width=1280,
         height=820,

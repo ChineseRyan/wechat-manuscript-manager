@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>公众号稿件管理</title>
+<title>鲁公公众号管理工具</title>
 <link rel="stylesheet" href="/static/element-plus.css">
 <script src="/static/vue.global.prod.js"></script>
 <script src="/static/element-plus.full.min.js"></script>
@@ -1057,7 +1057,7 @@ body {
   <!-- ── Header ── -->
   <header class="app-header" v-if="hasRoot || loading">
     <div class="header-left">
-      <div class="app-logo">稿</div>
+      <div class="app-logo" id="appLogo">☀️</div>
       <span class="app-title">稿件管理</span>
     </div>
     <div class="header-right" v-if="hasRoot">
@@ -1845,6 +1845,12 @@ const app = createApp({
 
 const epLocale = window.ElementPlusLocaleZhCn || (window.ElementPlus && window.ElementPlus.localeZhCn) || undefined;
 app.use(ElementPlus, epLocale ? { locale: epLocale } : {});
+// 随机天气 emoji logo
+(function() {
+  const weatherEmojis = ['☀️','🌤️','⛅','🌥️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','🌈','🌪️','🌫️','☁️','🌬️','⛄','🌡️','💧','🌀','🌊'];
+  const el = document.getElementById('appLogo');
+  if (el) el.textContent = weatherEmojis[Math.floor(Math.random() * weatherEmojis.length)];
+})();
 app.mount('#app');
 </script>
 </body>
