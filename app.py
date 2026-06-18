@@ -101,6 +101,7 @@ def scan_manuscripts(root: Path, auto_create: bool = True):
                 "main_status": "",
                 "tags": ["review"],
                 "notes": "",
+                "planned_publish_date": "",
             }
             with open(json_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
@@ -115,6 +116,7 @@ def scan_manuscripts(root: Path, auto_create: bool = True):
             "main_status": data.get("main_status", ""),
             "tags": data.get("tags", []),
             "notes": data.get("notes", ""),
+            "planned_publish_date": data.get("planned_publish_date", ""),
         }
         # 确保 tags 是列表
         if not isinstance(manuscript["tags"], list):
@@ -185,6 +187,12 @@ def save_manuscript(root: Path, name: str, data: dict):
 
     existing["notes"] = existing.get("notes", "")
 
+    # planned_publish_date 仅在"待发"状态下保留
+    if existing.get("main_status") in ("published", "discarded"):
+        existing["planned_publish_date"] = ""
+    else:
+        existing["planned_publish_date"] = existing.get("planned_publish_date", "")
+
     logging.getLogger("save_manuscript").info(
         "Saving %s: main_status=%s tags=%s", name, existing["main_status"], existing["tags"]
     )
@@ -219,6 +227,7 @@ def get_manuscript_detail(root: Path, name: str):
         "main_status": data.get("main_status", ""),
         "tags": data.get("tags", []),
         "notes": data.get("notes", ""),
+        "planned_publish_date": data.get("planned_publish_date", ""),
     }
     if not isinstance(manuscript["tags"], list):
         manuscript["tags"] = []
@@ -281,6 +290,7 @@ class UpdateManuscriptRequest(BaseModel):
     main_status: Optional[str] = None
     tags: Optional[list] = None
     notes: Optional[str] = None
+    planned_publish_date: Optional[str] = None
 
 class RenameRequest(BaseModel):
     new_name: str
@@ -396,6 +406,7 @@ def api_create_manuscript(req: CreateManuscriptRequest):
         "main_status": "",
         "tags": ["review"],
         "notes": "",
+        "planned_publish_date": "",
     }
     with open(new_folder / "manuscript.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -409,6 +420,7 @@ def api_create_manuscript(req: CreateManuscriptRequest):
             "main_status": data["main_status"],
             "tags": data["tags"],
             "notes": data["notes"],
+            "planned_publish_date": data["planned_publish_date"],
             "is_new": False,
             "files": [],
         },
@@ -439,6 +451,8 @@ def api_update_manuscript(name: str, req: UpdateManuscriptRequest):
         data["tags"] = req.tags
     if req.notes is not None:
         data["notes"] = req.notes
+    if req.planned_publish_date is not None:
+        data["planned_publish_date"] = req.planned_publish_date
 
     save_manuscript(root, name, data)
 

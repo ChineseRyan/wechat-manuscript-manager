@@ -478,6 +478,12 @@ body {
   color: var(--text-3);
 }
 
+.planned-date-label {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
 /* ── Stage Pill ── */
 .stage-pill {
   display: inline-flex;
@@ -1182,6 +1188,7 @@ body {
               <span class="stage-dot"></span>
               {{ getStageLabel(m) }}
             </span>
+            <span class="planned-date-label" v-if="m.main_status === 'draft' && m.planned_publish_date">{{ m.planned_publish_date }}</span>
             <span class="file-count-label" v-if="m.files && m.files.length > 0">{{ m.files.length }} 个附件</span>
           </div>
         </div>
@@ -1225,6 +1232,20 @@ body {
               <span class="stage-option-label">{{ stage.label }}</span>
             </button>
           </div>
+        </div>
+
+        <!-- Planned Publish Date (only for draft/待发) -->
+        <div v-if="editForm.main_status === 'draft'">
+          <div class="panel-section-label">计划发布日期</div>
+          <el-date-picker
+            v-model="editForm.planned_publish_date"
+            type="date"
+            placeholder="选择发布日期"
+            format="YYYY 年 M 月 D 日"
+            value-format="YYYY-MM-DD"
+            class="panel-date-picker"
+            style="width: 100%"
+          />
         </div>
 
         <!-- Date -->
@@ -1352,7 +1373,7 @@ const app = createApp({
     // Detail panel
     const showDetail = ref(false);
     const currentManuscript = ref(null);
-    const editForm = ref({ created_date: '', main_status: '', tags: [], notes: '' });
+    const editForm = ref({ created_date: '', main_status: '', tags: [], notes: '', planned_publish_date: '' });
     const isSaving = ref(false);
     const showSaveToast = ref(false);
     let saveToastTimer = null;
@@ -1632,6 +1653,7 @@ const app = createApp({
           main_status: detail.main_status || '',
           tags: [...(detail.tags || [])],
           notes: detail.notes || '',
+          planned_publish_date: detail.planned_publish_date || '',
         };
         showDetail.value = true;
         // Clear "new" badge
@@ -1657,6 +1679,7 @@ const app = createApp({
           main_status: editForm.value.main_status ?? null,
           tags: editForm.value.tags ?? [],
           notes: editForm.value.notes ?? '',
+          planned_publish_date: editForm.value.planned_publish_date ?? '',
         });
         currentManuscript.value = result;
         editForm.value = {
@@ -1664,6 +1687,7 @@ const app = createApp({
           main_status: result.main_status || '',
           tags: [...(result.tags || [])],
           notes: result.notes || '',
+          planned_publish_date: result.planned_publish_date || '',
         };
         // Update list
         const idx = manuscripts.value.findIndex(m => m.name === result.name);
@@ -1707,6 +1731,7 @@ const app = createApp({
           main_status: detail.main_status || '',
           tags: [...(detail.tags || [])],
           notes: detail.notes || '',
+          planned_publish_date: detail.planned_publish_date || '',
         };
       } catch (e) {
         ElementPlus.ElMessage.error(e.message);
@@ -1740,6 +1765,13 @@ const app = createApp({
 
     // Date change: immediate save
     watch(() => editForm.value.created_date, (newVal, oldVal) => {
+      if (oldVal === undefined || isSaving.value) return;
+      if (newVal === oldVal) return;
+      saveManuscript();
+    });
+
+    // Planned publish date change: immediate save
+    watch(() => editForm.value.planned_publish_date, (newVal, oldVal) => {
       if (oldVal === undefined || isSaving.value) return;
       if (newVal === oldVal) return;
       saveManuscript();
